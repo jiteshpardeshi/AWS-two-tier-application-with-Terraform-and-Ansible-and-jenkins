@@ -113,6 +113,7 @@
         owner: ec2-user
         group: ec2-user
         mode: '0644'
+      notify: Restart Flask
 
     - name: Create Python virtual environment
       ansible.builtin.command:
