@@ -1,0 +1,323 @@
+Started by user admin
+Obtained Jenkinsfile from git https://github.com/jiteshpardeshi/AWS-two-tier-application-with-Terraform-and-Ansible-and-jenkins.git
+[Pipeline] Start of Pipeline
+[Pipeline] node
+Running on Jenkins in /var/lib/jenkins/workspace/automated-two-tier-pipeline
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Declarative: Checkout SCM)
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+using credential github-token
+ > git rev-parse --resolve-git-dir /var/lib/jenkins/workspace/automated-two-tier-pipeline/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/jiteshpardeshi/AWS-two-tier-application-with-Terraform-and-Ansible-and-jenkins.git # timeout=10
+Fetching upstream changes from https://github.com/jiteshpardeshi/AWS-two-tier-application-with-Terraform-and-Ansible-and-jenkins.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.53.0'
+using GIT_ASKPASS to set credentials github repo access
+ > git fetch --tags --force --progress -- https://github.com/jiteshpardeshi/AWS-two-tier-application-with-Terraform-and-Ansible-and-jenkins.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/master^{commit} # timeout=10
+Checking out Revision 1395c8d09ae796b7f944978637c79d0e43bb40ed (refs/remotes/origin/master)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 1395c8d09ae796b7f944978637c79d0e43bb40ed # timeout=10
+Commit message: "Fix Jenkins deployment pipeline"
+ > git rev-list --no-walk 2864ef8eb0316d12817cf5deb7c4d709a15551fc # timeout=10
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] withEnv
+[Pipeline] {
+[Pipeline] stage
+[Pipeline] { (Checkout)
+[Pipeline] echo
+Checking out GitHub repository
+[Pipeline] checkout
+Selected Git installation does not exist. Using Default
+The recommended git tool is: NONE
+using credential github-token
+ > git rev-parse --resolve-git-dir /var/lib/jenkins/workspace/automated-two-tier-pipeline/.git # timeout=10
+Fetching changes from the remote Git repository
+ > git config remote.origin.url https://github.com/jiteshpardeshi/AWS-two-tier-application-with-Terraform-and-Ansible-and-jenkins.git # timeout=10
+Fetching upstream changes from https://github.com/jiteshpardeshi/AWS-two-tier-application-with-Terraform-and-Ansible-and-jenkins.git
+ > git --version # timeout=10
+ > git --version # 'git version 2.53.0'
+using GIT_ASKPASS to set credentials github repo access
+ > git fetch --tags --force --progress -- https://github.com/jiteshpardeshi/AWS-two-tier-application-with-Terraform-and-Ansible-and-jenkins.git +refs/heads/*:refs/remotes/origin/* # timeout=10
+ > git rev-parse refs/remotes/origin/master^{commit} # timeout=10
+Checking out Revision 1395c8d09ae796b7f944978637c79d0e43bb40ed (refs/remotes/origin/master)
+ > git config core.sparsecheckout # timeout=10
+ > git checkout -f 1395c8d09ae796b7f944978637c79d0e43bb40ed # timeout=10
+Commit message: "Fix Jenkins deployment pipeline"
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Prepare Deployment)
+[Pipeline] sshagent
+[ssh-agent] Using credentials ec2-user (Jenkins SSH access to Ansible)
+$ ssh-agent
+SSH_AUTH_SOCK=/var/lib/jenkins/.ssh/agent/s.vXtXXhNOCQ.agent.iQQchCzQ6y
+SSH_AGENT_PID=28143
+Running ssh-add (command line suppressed)
+[ssh-agent] Started.
+[Pipeline] {
+[Pipeline] sh
++ ssh -o StrictHostKeyChecking=no ec2-user@172.31.21.24 mkdir -p /home/ec2-user/deployment/app /home/ec2-user/deployment/ansible
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
++ scp -o StrictHostKeyChecking=no -r app/. ec2-user@172.31.21.24:/home/ec2-user/deployment/app/
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
++ scp -o StrictHostKeyChecking=no -r ansible/. ec2-user@172.31.21.24:/home/ec2-user/deployment/ansible/
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[Pipeline] }
+$ ssh-agent -k
+unset SSH_AUTH_SOCK;
+unset SSH_AGENT_PID;
+echo Agent pid 28143 killed;
+[ssh-agent] Stopped.
+[Pipeline] // sshagent
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Deploy Application)
+[Pipeline] sshagent
+[ssh-agent] Using credentials ec2-user (Jenkins SSH access to Ansible)
+$ ssh-agent
+SSH_AUTH_SOCK=/var/lib/jenkins/.ssh/agent/s.vXtXXhNOCQ.agent.TJrjZVBDqF
+SSH_AGENT_PID=28174
+Running ssh-add (command line suppressed)
+[ssh-agent] Started.
+[Pipeline] {
+[Pipeline] withCredentials
+Masking supported pattern matches of $DB_PASSWORD
+[Pipeline] {
+[Pipeline] sh
++ set +x
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+[WARNING]: Invalid characters were found in group names but not replaced, use
+-vvvv to see details
+
+PLAY [Configure Database Server] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Platform linux on host 10.0.2.65 is using the discovered Python
+interpreter at /usr/bin/python3.9, but future installation of another Python
+interpreter could change the meaning of that path. See
+https://docs.ansible.com/ansible-
+core/2.15/reference_appendices/interpreter_discovery.html for more information.
+ok: [10.0.2.65]
+
+TASK [Install MariaDB server] **************************************************
+ok: [10.0.2.65]
+
+TASK [Install Python and pip] **************************************************
+ok: [10.0.2.65]
+
+TASK [Install PyMySQL] *********************************************************
+ok: [10.0.2.65]
+
+TASK [Start and enable MariaDB] ************************************************
+ok: [10.0.2.65]
+
+TASK [Allow MariaDB to accept private network connections] *********************
+ok: [10.0.2.65]
+
+TASK [Apply MariaDB configuration changes] *************************************
+
+TASK [Create student database] *************************************************
+ok: [10.0.2.65]
+
+TASK [Create application database user] ****************************************
+ok: [10.0.2.65]
+
+TASK [Create students table] ***************************************************
+changed: [10.0.2.65]
+
+PLAY [Configure Web Server] ****************************************************
+
+TASK [Gathering Facts] *********************************************************
+[WARNING]: Platform linux on host 10.0.1.175 is using the discovered Python
+interpreter at /usr/bin/python3.9, but future installation of another Python
+interpreter could change the meaning of that path. See
+https://docs.ansible.com/ansible-
+core/2.15/reference_appendices/interpreter_discovery.html for more information.
+ok: [10.0.1.175]
+
+TASK [Install Nginx and Python packages] ***************************************
+ok: [10.0.1.175]
+
+TASK [Create application directory] ********************************************
+ok: [10.0.1.175]
+
+TASK [Copy application files] **************************************************
+changed: [10.0.1.175]
+
+TASK [Create Python virtual environment] ***************************************
+ok: [10.0.1.175]
+
+TASK [Install Flask and PyMySQL] ***********************************************
+ok: [10.0.1.175]
+
+TASK [Create application environment file] *************************************
+ok: [10.0.1.175]
+
+TASK [Create Flask systemd service] ********************************************
+ok: [10.0.1.175]
+
+TASK [Remove default Nginx configuration] **************************************
+ok: [10.0.1.175]
+
+TASK [Configure Nginx reverse proxy] *******************************************
+ok: [10.0.1.175]
+
+TASK [Enable and start Flask application] **************************************
+ok: [10.0.1.175]
+
+TASK [Enable and start Nginx] **************************************************
+ok: [10.0.1.175]
+
+PLAY RECAP *********************************************************************
+10.0.1.175                 : ok=12   changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+10.0.2.65                  : ok=9    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+[Pipeline] }
+[Pipeline] // withCredentials
+[Pipeline] }
+$ ssh-agent -k
+unset SSH_AUTH_SOCK;
+unset SSH_AGENT_PID;
+echo Agent pid 28174 killed;
+[ssh-agent] Stopped.
+[Pipeline] // sshagent
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] stage
+[Pipeline] { (Verify Application)
+[Pipeline] sh
++ curl -f http://44.222.75.130
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100   1961 100   1961   0      0 234.9k      0                              0100   1961 100   1961   0      0 233.0k      0                              0100   1961 100   1961   0      0 231.6k      0                              0
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 40px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+        }
+
+        input {
+            padding: 10px;
+            margin: 8px 0;
+            width: 95%;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 25px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Management System</h1>
+
+    <h3>Add New Student</h3>
+
+    <form action="/add" method="POST">
+        <input type="text" name="name"
+               placeholder="Student Name" required>
+
+        <input type="email" name="email"
+               placeholder="Email Address" required>
+
+        <input type="text" name="course"
+               placeholder="Course" required>
+
+        <button type="submit">Add Student</button>
+    </form>
+
+    <h3>Student Records</h3>
+
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Course</th>
+        </tr>
+
+        
+        <tr>
+            <td>1</td>
+            <td>jitesh</td>
+            <td>jitesh@gmail.com</td>
+            <td>Devops</td>
+        </tr>
+        
+
+    </table>
+
+</div>
+
+</body>
+</html>
+[Pipeline] }
+[Pipeline] // stage
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // withEnv
+[Pipeline] }
+[Pipeline] // node
+[Pipeline] End of Pipeline
+Finished: SUCCESS
