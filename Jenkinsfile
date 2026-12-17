@@ -43,13 +43,23 @@ pipeline {
                         )
                     ]) {
                         sh '''
-                            ssh -o StrictHostKeyChecking=no ec2-user@$ANSIBLE_HOST \
-                            "ansible-playbook \
-                            -i $DEPLOY_DIR/ansible/inventory.ini \
-                            $DEPLOY_DIR/ansible/site.yml \
-                            --extra-vars @/dev/stdin" <<EOF
-                            {"db_password":"$DB_PASSWORD"}
-EOF
+                            set +x
+
+                            printf '{"db_password": "%s"}\\n' "$DB_PASSWORD" |
+                            ssh -o StrictHostKeyChecking=no ec2-user@$ANSIBLE_HOST '
+                                set -e
+
+                                VAR_FILE=$(mktemp /home/ec2-user/deployment/vars.XXXXXX)
+                                chmod 600 "$VAR_FILE"
+                                trap "rm -f \\"$VAR_FILE\\"" EXIT
+
+                                cat > "$VAR_FILE"
+
+                                ansible-playbook \
+                                -i /home/ec2-user/deployment/ansible/inventory.ini \
+                                /home/ec2-user/deployment/ansible/site.yml \
+                                --extra-vars "@$VAR_FILE"
+                            '
                         '''
                     }
                 }
