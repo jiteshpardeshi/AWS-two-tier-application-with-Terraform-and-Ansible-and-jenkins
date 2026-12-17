@@ -4,12 +4,6 @@
   hosts: db-server
   become: true
 
-  vars_prompt:
-    - name: db_password
-      prompt: "Enter a strong password for studentuser"
-      private: true
-      confirm: true
-
   tasks:
 
     - name: Install MariaDB server
@@ -93,11 +87,6 @@
 - name: Configure Web Server
   hosts: web-server
   become: true
-
-  vars_prompt:
-    - name: db_password
-      prompt: "Enter the same database password"
-      private: true
 
   tasks:
 
