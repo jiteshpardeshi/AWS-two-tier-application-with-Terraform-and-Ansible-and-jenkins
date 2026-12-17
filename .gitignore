@@ -1,0 +1,22 @@
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Credentials
+*.pem
+*.key
+.env
+*.tfvars
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Ansible
+*.retry
