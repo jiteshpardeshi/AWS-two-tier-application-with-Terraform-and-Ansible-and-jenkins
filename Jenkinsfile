@@ -18,32 +18,40 @@ pipeline {
 
         stage('Prepare Deployment') {
             steps {
-                sh '''
-                    ssh -o StrictHostKeyChecking=no ec2-user@$ANSIBLE_HOST \
-                    "mkdir -p $DEPLOY_DIR/app $DEPLOY_DIR/ansible"
+                sshagent(credentials: ['ansible-ssh-key']) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no ec2-user@$ANSIBLE_HOST \
+                        "mkdir -p $DEPLOY_DIR/app $DEPLOY_DIR/ansible"
 
-                    scp -r app/. ec2-user@$ANSIBLE_HOST:$DEPLOY_DIR/app/
+                        scp -o StrictHostKeyChecking=no -r app/. \
+                        ec2-user@$ANSIBLE_HOST:$DEPLOY_DIR/app/
 
-                    scp -r ansible/. ec2-user@$ANSIBLE_HOST:$DEPLOY_DIR/ansible/
-                '''
+                        scp -o StrictHostKeyChecking=no -r ansible/. \
+                        ec2-user@$ANSIBLE_HOST:$DEPLOY_DIR/ansible/
+                    '''
+                }
             }
         }
 
         stage('Deploy Application') {
             steps {
-                withCredentials([
-                    string(
-                        credentialsId: 'db-password',
-                        variable: 'DB_PASSWORD'
-                    )
-                ]) {
-                    sh '''
-                        ssh ec2-user@$ANSIBLE_HOST \
-                        "ansible-playbook \
-                        -i $DEPLOY_DIR/ansible/inventory.ini \
-                        $DEPLOY_DIR/ansible/site.yml \
-                        --extra-vars 'db_password=$DB_PASSWORD'"
-                    '''
+                sshagent(credentials: ['ansible-ssh-key']) {
+                    withCredentials([
+                        string(
+                            credentialsId: 'db-password',
+                            variable: 'DB_PASSWORD'
+                        )
+                    ]) {
+                        sh '''
+                            ssh -o StrictHostKeyChecking=no ec2-user@$ANSIBLE_HOST \
+                            "ansible-playbook \
+                            -i $DEPLOY_DIR/ansible/inventory.ini \
+                            $DEPLOY_DIR/ansible/site.yml \
+                            --extra-vars @/dev/stdin" <<EOF
+                            {"db_password":"$DB_PASSWORD"}
+EOF
+                        '''
+                    }
                 }
             }
         }
